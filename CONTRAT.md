@@ -15,6 +15,7 @@ Une ligne par onglet dans `MODULES`. Masquer = commenter la ligne. Chaque onglet
 | `skel` | squelette brut `skeleton_3d_*.npz` | 2 | 2 |
 | `clean` | squelette nettoyé `*_clean.npz` | 2 | 3 |
 | `bvh` | dernier .bvh exporté | 3 | (bouton hors appli) |
+| `seq` | nuage `cloud_3d_*.npz` | 4 | 4 |
 
 Événements : `<clé>_changed(chemin)`, `refresh` (relire les dossiers). Une clé est créée au premier `ctx.set` ; en ajouter une nouvelle = la déclarer ici.
 
