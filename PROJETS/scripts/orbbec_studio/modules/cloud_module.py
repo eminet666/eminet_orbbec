@@ -1,4 +1,4 @@
-r"""Onglet 3 : séquence de nuages de points (cloud_3d_*.npz) -> animation 3D de petits objets (.glb).
+r"""Onglet 4 : .bag -> nuages de points (carte cloud_create.py) -> animation 3D de petits objets (.glb).
 
 Lance make_cloud.py (lanceur) -> modeles3d\cloud_builder.py. Sorties : exports\glb\, exports\fbx\, exports\blend\
 (les options choisies figurent dans le nom du fichier). .fbx et .blend sont construits par Blender.
@@ -16,6 +16,7 @@ from ..scroll import ScrollArea
 from ..theme import (BTN_BLUE, BTN_GREEN, BTN_GREY, C_TEXT_MUTED, StudioButton, make_card, make_check, make_entry,
                      make_label, make_radio, make_row)
 from ..widgets import FilePicker, require_file
+from .cloud_create import CreateCloudCard
 
 
 class CloudModule(Module):
@@ -26,12 +27,14 @@ class CloudModule(Module):
         box = tk.Frame(self.scroll.inner, bg=parent["bg"], padx=10, pady=8)
         box.pack(fill=tk.BOTH, expand=True)
 
-        # -- fichier + actions (visibles sans défiler)
+        self.create = CreateCloudCard(self.ctx, box, self._num)
+
+        # -- fichier + actions
         c = make_card(box, "Nuage de points (.npz)", "captures\\npx\\", pady=(0, 6))
         self.picker = FilePicker(c, self.ctx, "seq", DIR_CAPTURES_NPX, "cloud_3d_*.npz",
                                  filetypes=[("Nuages NPZ", "*.npz"), ("Tous", "*.*")])
         self.picker.pack(fill=tk.X, pady=(2, 4))
-        make_label(c, "Fichier produit par l'onglet 2 (carte 2B). Chaque point devient un petit cube ou une petite "
+        make_label(c, "Fichier créé par la carte ci-dessus. Chaque point devient un petit cube ou une petite "
                       "sphère ; l'animation affiche une trame à la fois. Formats au choix plus bas (.glb, .fbx, .blend).",
                    dim=True, justify=tk.LEFT, wraplength=880, anchor="w").pack(fill=tk.X)
         r = make_row(c)
@@ -125,6 +128,7 @@ class CloudModule(Module):
 
     def on_show(self):
         self.scroll.enable_wheel()
+        self.create.picker.refresh()
         self.picker.refresh()
 
     def on_hide(self):
@@ -151,7 +155,7 @@ class CloudModule(Module):
 
     def _args(self, dry_run: bool):
         npz = self.ctx.get("seq")
-        if not require_file(npz, "nuage cloud_3d_*.npz (onglet 2, carte 2B)"):
+        if not require_file(npz, "nuage cloud_3d_*.npz (créez-le ou choisissez-le)"):
             return None
         ratio = self._num(self.v_ratio.get(), "Ratio", 0.01, 1)
         step = self._num(self.v_step.get(), "1 trame sur", 1, integer=True)

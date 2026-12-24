@@ -36,6 +36,7 @@ TABS = {
     ]),
     "cloud": ("cloud_module.py", [
         ("extract_cloud.py", "cloud_extractor.py", ["BagReader", "--voxel", "--bg-frames", "--bg-threshold", "--start", "--end", "--step"]),
+        ("extract_cloud.py", "cloud_create.py", ["extract_cloud.py", "class CreateCloudCard", "--bg-frames", "--end"]),
         ("make_cloud.py", "cloud_builder.py", ["--shape", "--ratio", "--frame-step", "--dry-run"]),
     ]),
     "rig": ("rig_module.py", [
