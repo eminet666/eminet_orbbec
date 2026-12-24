@@ -1,0 +1,88 @@
+export_streams.py:22: from orbbec_core import BagReader
+export_streams.py:24: DEPTH_MIN_MM, DEPTH_MAX_MM = 250, 4500      # identique à frame_decode.py (lecteur)
+export_streams.py:71: bag = BagReader(bag_path)
+orbbec_play_bag.py:6: Lecteur de fichiers .bag Orbbec Femto Bolt (Color + Depth + IR synchronisés), sans pyorbbecsdk.
+orbbec_trim_bag.py:9: ATTENTION : --start / --end sont mesurés depuis la 1re trame DEPTH (comme le lecteur et orbbec_core.BagReader),
+orbbec_trim_bag.py:19: from orbbec_export.bag_scan import classify_stream, scan_bag
+orbbec_trim_bag.py:24: """Résumé rapide d'un .bag (via orbbec_core.BagReader : index, sans décompresser tout le fichier)."""
+orbbec_trim_bag.py:30: from orbbec_core import BagReader
+orbbec_trim_bag.py:31: info = BagReader(p).info
+reorganiser.py:19: bag\\              bag_info.py, diag_bag.py
+reorganiser.py:36: "bag": ["bag_info.py", "diag_bag.py"],
+reorganiser.py:43: "extraction/skeleton_report.py", "extraction/regress.py", "bag/bag_info.py", "bag/diag_bag.py",
+reorganiser.py:75: | `bag\\` | Outils sur les fichiers .bag : bag_info, diag_bag |
+reorganiser.py:82: `python bag\\bag_info.py ...`, `python outils\\check_env.py`.
+sdk_loader.py:5: Résolution du SDK Orbbec (pyd + DLL + extensions). À importer et appeler AVANT `import pyorbbecsdk`.
+sdk_loader.py:23: root / "pyorbbecsdk" / "bin" / "extensions",
+sdk_loader.py:24: root / "pyorbbecsdk",
+sdk_loader.py:47: pyds = [p.name for p in cand.glob("pyorbbecsdk*.pyd")]
+bag\diag_bag.py:32: import pyorbbecsdk
+bag\diag_bag.py:33: from pyorbbecsdk import Pipeline, PlaybackDevice
+bag\diag_bag.py:90: print(f"\nSDK chargé depuis : {pyorbbecsdk.__file__}")
+extraction\cloud_extractor.py:59: from pyorbbecsdk import Pipeline, PlaybackDevice
+extraction\cloud_extractor.py:66: """pyorbbecsdk : déjà installé dans le venv, sinon via sdk_loader, sinon dossier pyorbbecsdk voisin."""
+extraction\cloud_extractor.py:81: cand = os.path.join(cur, "pyorbbecsdk")
+extraction\cloud_extractor.py:92: sys.exit("Erreur : pyorbbecsdk introuvable (module .pyd + OrbbecSDK.dll). Voir sdk_loader.py.")
+extraction\play_overlay.py:70: from orbbec_core.bag_reader import BagReader
+extraction\play_overlay.py:72: bag = BagReader(bag_path)
+extraction\skeleton_report.py:23: from orbbec_core import BagReader, Calibration
+extraction\skeleton_report.py:164: bag = BagReader(bag_path)
+modeles3d\check_env.py:148: sdk_dir = os.path.abspath(os.path.join(here, "..", "..", "pyorbbecsdk"))
+modeles3d\check_env.py:155: import pyorbbecsdk  # noqa: F401
+modeles3d\check_env.py:156: report(OK, "pyorbbecsdk importable (utile seulement pour les anciens scripts)")
+modeles3d\check_env.py:158: report(OK, f"pyorbbecsdk non chargé ({type(e).__name__}) - non requis pour la nouvelle chaîne hors-ligne")
+orbbec_core\__init__.py:2: from .bag_reader import BagReader, BagInfo, StreamInfo, Frame
+orbbec_core\__init__.py:5: __all__ = ["BagReader", "BagInfo", "StreamInfo", "Frame", "Calibration", "Intrinsics"]
+orbbec_core\bag_reader.py:3: bag_reader.py - Lecteur autonome de fichiers .bag Orbbec (ROS bag v2.0), SANS pyorbbecsdk.
+orbbec_core\bag_reader.py:200: class BagReader:
+orbbec_core\calib.py:21: from .bag_reader import StreamInfo
+orbbec_core\calib.py:60: "(profil de flux absent). Voir la liste des topics avec bag_info.py.")
+orbbec_core\extract.py:14: from .bag_reader import BagReader
+orbbec_core\extract.py:43: bag = BagReader(bag_path)
+orbbec_core\frame_decode.py:3: frame_decode.py
+orbbec_core\frame_decode.py:13: from pyorbbecsdk import OBFormat
+orbbec_core\player_widget.py:6: Prend un BagReader déjà prêt : intégrable tel quel dans une interface plus grande
+orbbec_export\bag_io.py:3: bag_io.py
+orbbec_export\bag_profile.py:8: c'est le format lu par orbbec_core.bag_reader. L'ancien patch cherchait des uint32 : il ne trouvait jamais rien,
+orbbec_export\bag_scan.py:3: bag_scan.py
+orbbec_export\bag_scan.py:8: Types de flux Orbbec (comme orbbec_core.bag_reader) :  1 = IR,  2 = COLOR,  3 = DEPTH.
+orbbec_export\bag_scan.py:17: from .bag_io import (OP_CHUNK, OP_CHUNK_INFO, OP_CONNECTION, decompress_chunk, parse_header_fields,
+orbbec_export\bag_trim.py:10: * le temps start/end est mesuré depuis la 1re trame DEPTH, comme orbbec_core.BagReader et le lecteur ;
+orbbec_export\bag_trim.py:22: from .bag_io import iter_chunk_messages
+orbbec_export\bag_trim.py:25: from .bag_scan import classify_stream, is_video_topic, scan_bag
+orbbec_export\bag_trim.py:37: """Origine du temps = 1re trame depth (base de orbbec_core.BagReader)."""
+orbbec_export\bag_trim.py:39: from orbbec_core import BagReader
+orbbec_export\bag_trim.py:40: return int(BagReader(in_path).t0_ns)
+orbbec_export\bag_trim.py:42: print(f"[Info] BagReader indisponible ({exc}) -> origine = début du 1er chunk.")
+orbbec_export\bag_writer.py:16: from .bag_io import (BAG_HEADER_PADDED_SIZE, MAX_CHUNK_UNCOMPRESSED, OP_BAG_HEADER, OP_CHUNK, OP_CHUNK_INFO,
+orbbec_player\__init__.py:2: """Lecteur .bag Orbbec (Tkinter) : BagReader, PlayerWidget, Timeline."""
+orbbec_player\bag_player.py:5: Lecture interactive d'un .bag dans un thread dédié, par-dessus orbbec_core.BagReader (sans pyorbbecsdk).
+orbbec_player\bag_player.py:8: * temps = secondes depuis la 1re trame DEPTH (la base de BagReader, donc celle de l'extraction et de l'export) ;
+orbbec_player\bag_player.py:20: from orbbec_core import BagReader
+orbbec_player\bag_player.py:22: from .frame_decode import KINDS, FrameData, frame_to_data
+orbbec_player\bag_player.py:34: self.reader: BagReader | None = None
+orbbec_player\bag_player.py:111: self.reader = BagReader(self.bag_path)
+orbbec_player\export_panel.py:214: from orbbec_core import BagReader                       # relecture de contrôle du fichier produit
+orbbec_player\export_panel.py:215: self._q.put(("done", res, BagReader(out).info.summary()))
+orbbec_player\frame_decode.py:3: frame_decode.py
+orbbec_player\frame_decode.py:5: Images affichables (BGR) à partir d'un orbbec_core.bag_reader.Frame.
+orbbec_player\player_widget.py:6: Prend un BagReader déjà prêt : intégrable tel quel dans une interface plus grande
+orbbec_studio\bag_info.py:5: from .bag_rosbag import (_HAS_LZ4, _OP_BAG_HEADER, _OP_CHUNK, _OP_CHUNK_INFO, _OP_CONNECTION, _OP_MSG_DATA,
+orbbec_studio\modules\bag_module.py:7: from ..bag_info import inspect_bag_metadata
+orbbec_studio\modules\bag_module.py:18: """(texte récapitulatif, flux présents) d'un .bag, lus par BagReader : le même lecteur que l'extraction et
+orbbec_studio\modules\bag_module.py:25: from orbbec_core import BagReader
+orbbec_studio\modules\bag_module.py:26: info = BagReader(path).info
+orbbec_studio\modules\bag_module.py:38: res = (f"{old['summary']}  (BagReader : {exc})", set(old["streams"]))
+outils\check_env.py:148: sdk_dir = os.path.abspath(os.path.join(here, "..", "..", "pyorbbecsdk"))
+outils\check_env.py:155: import pyorbbecsdk  # noqa: F401
+outils\check_env.py:156: report(OK, "pyorbbecsdk importable (utile seulement pour les anciens scripts)")
+outils\check_env.py:158: report(OK, f"pyorbbecsdk non chargé ({type(e).__name__}) - non requis pour la nouvelle chaîne hors-ligne")
+_avant_reorganisation\check_env.py:142: sdk_dir = os.path.abspath(os.path.join(here, "..", "..", "pyorbbecsdk"))
+_avant_reorganisation\check_env.py:149: import pyorbbecsdk  # noqa: F401
+_avant_reorganisation\check_env.py:150: report(OK, "pyorbbecsdk importable (utile seulement pour les anciens scripts)")
+_avant_reorganisation\check_env.py:152: report(OK, f"pyorbbecsdk non chargé ({type(e).__name__}) - non requis pour la nouvelle chaîne hors-ligne")
+_avant_reorganisation\diag_bag.py:26: import pyorbbecsdk
+_avant_reorganisation\diag_bag.py:27: from pyorbbecsdk import Pipeline, PlaybackDevice
+_avant_reorganisation\diag_bag.py:84: print(f"\nSDK chargé depuis : {pyorbbecsdk.__file__}")
+_avant_reorganisation\skeleton_report.py:17: from orbbec_core import BagReader, Calibration
+_avant_reorganisation\skeleton_report.py:158: bag = BagReader(bag_path)
