@@ -15,7 +15,9 @@ eminet_orbbec.code-workspace
 **/captures/bag
 **/_avant_reorganisation/cd
 **/reorganisation_log.json
+**/captures/_patch_backup/
 
+PROJETS/scripts/_patch_backup/*
 
 **/exports/
 **/z_*/
