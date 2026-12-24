@@ -149,7 +149,11 @@ def extract_skeleton(bag_path, out_path=None, detector="mediapipe", start: float
     min_track_s = min(0.5, max(0.15, 0.3 * dur))              # clips très courts : seuil de piste proportionnel
     mapping, rep = consolidate(frags, fps=fps / max(1, step), max_persons=max_persons, min_duration_s=min_track_s,
                                ghost_filter=ghost_filter)
-    P = max(1, rep["n_persons"])
+    if not mapping:
+        why = "; ".join(sorted({str(r) for _, r in rep["dropped"]})) or "aucun corps détecté"
+        raise RuntimeError(f"Aucune personne retenue, aucun .npz écrit ({why}). "
+                           "Vérifiez que le corps est visible et la plage assez longue.")
+    P = rep["n_persons"]
     T = len(times)
     joints = np.full((T, P, 33, 3), np.nan, np.float32)
     conf = np.zeros((T, P, 33), np.float32)

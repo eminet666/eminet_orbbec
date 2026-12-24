@@ -139,6 +139,8 @@ def consolidate(frags: dict[int, Fragment], fps: float = 30.0, max_persons: int 
     Renvoie (mapping raw_id -> numéro de personne 0..P-1, rapport dict).
     Un fragment est rattaché à la personne libre (aucun chevauchement temporel) dont la dernière position
     est la plus proche, si la distance reste plausible compte tenu du temps écoulé (v_max m/s + d0).
+    Si les max_persons places sont prises, un fragment qui revient après plus de max_gap_s reprend la place libre
+    la plus proche, sans limite de distance (deux identités peuvent alors s'échanger).
     ghost_filter : écarte d'abord les fragments « fantômes » (voir ghost_fragments).
     """
     ghosts = ghost_fragments(frags, fps) if ghost_filter else {}
@@ -167,6 +169,12 @@ def consolidate(frags: dict[int, Fragment], fps: float = 30.0, max_persons: int 
             cost = dist + 0.3 * gap
             if cost < best_cost:
                 best, best_cost = si, cost
+        if best is None and len(slots) >= max_persons:
+            # places toutes prises : après une longue absence (> max_gap_s), reprendre la place libre la plus proche
+            away = [(float(np.linalg.norm(f.pos[0] - s["pos"])), si) for si, s in enumerate(slots)
+                    if (f.first - s["last"]) / fps > max_gap_s]
+            if away:
+                best = min(away)[1]
         if best is None:
             if len(slots) < max_persons:
                 slots.append(dict(last=f.last, pos=f.pos[-1]))
