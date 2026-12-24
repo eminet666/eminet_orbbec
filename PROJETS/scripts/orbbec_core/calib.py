@@ -57,7 +57,7 @@ class Calibration:
     def __init__(self, depth: StreamInfo, color: StreamInfo | None = None):
         if depth.fx <= 0 or depth.width <= 0:
             raise ValueError("Intrinsèques de la profondeur introuvables dans ce .bag "
-                             "(profil de flux absent). Voir la liste des topics avec bag_info.py.")
+                             "(profil de flux absent).")
         if color is not None and color.fx <= 0:
             color = None                      # sans calibration couleur : profondeur seule
         self.depth = Intrinsics(depth.fx, depth.fy, depth.cx, depth.cy, depth.width, depth.height)

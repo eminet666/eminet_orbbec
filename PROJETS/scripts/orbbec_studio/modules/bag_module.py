@@ -4,7 +4,6 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
-from ..bag_info import inspect_bag_metadata
 from ..file_explorer import FileExplorer
 from ..module import Module
 from ..paths import DIR_CAPTURES_BAG, find_latest_file
@@ -33,9 +32,8 @@ def bag_meta(path: str, _cache: dict = {}) -> tuple[str, set]:
         if not info.indexed:
             parts.append("non indexé")
         res = ("  |  ".join(parts), set(info.streams))
-    except Exception as exc:                                 # repli sur l'ancien analyseur
-        old = inspect_bag_metadata(path)
-        res = (f"{old['summary']}  (BagReader : {exc})", set(old["streams"]))
+    except Exception as exc:                                 # fichier illisible : rien à extraire
+        res = (f"{os.path.basename(path)}  |  lecture impossible : {exc}", set())
     _cache.clear()
     _cache[key] = res
     return res
