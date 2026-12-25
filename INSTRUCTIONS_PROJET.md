@@ -10,3 +10,5 @@ Règles
 - Fichiers de 300 lignes environ (plafond 400), découpés par responsabilité.
 - Signaler les risques : suppression de données, versions, chemins.
 - Documents de référence du projet : README.md, CONTRAT.md, BILAN_ET_PROGRAMME.md. Les anciens guides et prompts.txt sont obsolètes.
+- venv : D:\GITHUB\eminet_orbbec\.venv312
+- Commandes PowerShell : pause (Espace) avant chaque étape, Échap pour arrêter.

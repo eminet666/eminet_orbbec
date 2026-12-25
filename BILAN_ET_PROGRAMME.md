@@ -25,3 +25,11 @@
 
 ## Non testé
 Mac ; export .bag sans lz4 (repli BZ2) avec Orbbec Viewer.
+
+## Phase 3 (interface claire)
+- Fait : lots 3.1 à 3.5, lecteur .bag en clair.
+- Reste : lot 3.6 (onglet 4).
+- Défauts : sélecteur "skel" prend les _clean.npz ; tableaux non affichés dans le lecteur de guides.
+- Nettoyage à valider : sdk_loader.py, bag\diag_bag.py, orbbec_core\player_widget.py, orbbec_core\timeline.py.
+
+Retirer aussi rig_module.py de la liste « Plus de 400 lignes
