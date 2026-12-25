@@ -6,9 +6,9 @@ import os
 import tkinter as tk
 
 from .paths import DIR_EXPORTS_BLEND, DIR_EXPORTS_BVH, DIR_EXPORTS_FBX, DIR_EXPORTS_GLB
-from .theme import C_BG_CARD, C_BG_MAIN, C_BORDER, C_TEXT_DIM, C_TEXT_MUTED
+from .theme import C_ACCENT, C_BG_CARD, C_BG_MAIN, C_BORDER, C_OK, C_TEXT_DIM, C_TEXT_MUTED, C_WARN
 
-OK, STALE, RUN, NONE = "#34d399", "#fbbf24", "#38bdf8", "#64748b"
+OK, STALE, RUN, NONE = C_OK, C_WARN, C_ACCENT, C_TEXT_MUTED
 ICON = {OK: "✔", STALE: "⚠", RUN: "⚙", NONE: "○"}
 # (numéro, nom, préfixe du titre de l'onglet à ouvrir)
 STEPS = [("①", ".bag", "1."), ("②", "Brut", "2."), ("③", "Nettoyé", "2."), ("④", "Export", "3.")]

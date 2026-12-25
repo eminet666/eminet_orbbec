@@ -1,31 +1,33 @@
-"""Palette Studio Dark, boutons sémantiques, styles ttk et fabriques de widgets."""
+"""Palette claire, boutons sémantiques, styles ttk et fabriques de widgets."""
 import tkinter as tk
 from tkinter import ttk
 
-# ==============================================================================
-# PALETTE STUDIO DARK & COULEURS SÉMANTIQUES DES BOUTONS
-# ==============================================================================
-C_BG_MAIN = "#12151c"
-C_BG_CARD = "#1a1f2b"
-C_BG_SUBCARD = "#212736"
-C_BG_INPUT = "#262d3d"
-C_BORDER = "#2f374a"
-C_TEXT = "#f1f5f9"
-C_TEXT_DIM = "#94a3b8"
-C_TEXT_MUTED = "#64748b"
-# Boutons sémantiques :
-# - Bleu (#3b82f6) : Traitement, conversion, extraction ou génération 3D
-# - Vert (#10b981) : Capture / enregistrement ou ouverture directe d'un résultat
-# - Gris sombre (#333842) : Action utilitaire ou navigation
-# - Rouge (#ef4444) : Arrêt d'urgence
-BTN_BLUE = "#3b82f6"
-BTN_BLUE_HOVER = "#2563eb"
-BTN_GREEN = "#10b981"
-BTN_GREEN_HOVER = "#059669"
-BTN_GREY = "#333842"
-BTN_GREY_HOVER = "#404754"
-BTN_RED = "#ef4444"
-BTN_RED_HOVER = "#dc2626"
+# Palette claire (flat, inspirée de Google)
+C_BG_MAIN = "#f8f9fa"
+C_BG_CARD = "#ffffff"
+C_BG_SUBCARD = "#f8f9fa"
+C_BG_INPUT = "#f1f3f4"
+C_BORDER = "#dadce0"
+C_TEXT = "#202124"
+C_TEXT_DIM = "#5f6368"
+C_TEXT_MUTED = "#80868b"
+C_ACCENT = "#1a73e8"
+C_OK = "#1e8e3e"
+C_WARN = "#b06000"           # ambre foncé : lisible en texte sur fond clair
+C_ERR = "#d93025"
+C_DISABLED = "#9aa0a6"
+C_CONSOLE_BG = "#202124"
+C_CONSOLE_FG = "#e8eaed"
+# Boutons : bleu = action, vert = résultats, rouge = arrêter/supprimer, gris = secondaire.
+# Un bouton inactif est toujours gris.
+BTN_BLUE = C_ACCENT
+BTN_BLUE_HOVER = "#1765cc"
+BTN_GREEN = C_OK
+BTN_GREEN_HOVER = "#187a34"
+BTN_GREY = C_BG_INPUT
+BTN_GREY_HOVER = "#e2e5e9"
+BTN_RED = C_ERR
+BTN_RED_HOVER = "#b3261e"
 
 
 class StudioButton(tk.Button):
@@ -47,10 +49,10 @@ class StudioButton(tk.Button):
             text=text,
             command=command,
             bg=color,
-            fg="#ffffff",
+            fg=C_TEXT if color == BTN_GREY else "#ffffff",
             activebackground=hover,
-            activeforeground="#ffffff",
-            disabledforeground="#94a3b8",
+            activeforeground=C_TEXT if color == BTN_GREY else "#ffffff",
+            disabledforeground=C_DISABLED,
             relief=tk.FLAT,
             bd=0,
             padx=12,
@@ -63,6 +65,19 @@ class StudioButton(tk.Button):
 
         self.bind("<Enter>", self._on_enter)
         self.bind("<Leave>", self._on_leave)
+        self._paint()
+
+    def configure(self, cnf=None, **kwargs):
+        result = super().configure(cnf, **kwargs)
+        if "state" in kwargs or (isinstance(cnf, dict) and "state" in cnf):
+            self._paint()
+        return result
+
+    config = configure
+
+    def _paint(self):
+        off = str(self["state"]) == "disabled"
+        super().configure(bg=C_BG_INPUT if off else self._bg_normal, cursor="arrow" if off else "hand2")
 
     def _on_enter(self, _event):
         if str(self["state"]) != "disabled":
@@ -81,10 +96,15 @@ def setup_styles(root):
     except Exception:
         pass
 
-    style.configure("TNotebook", background=C_BG_MAIN, borderwidth=0, tabmargins=[6, 6, 6, 0])
+    style.configure("TNotebook", background=C_BG_MAIN, borderwidth=0, tabmargins=[6, 6, 6, 0],
+                    bordercolor=C_BORDER, lightcolor=C_BG_MAIN, darkcolor=C_BG_MAIN)
+    style.configure("TScrollbar", background=C_BORDER, troughcolor=C_BG_INPUT, bordercolor=C_BG_INPUT,
+                    lightcolor=C_BORDER, darkcolor=C_BORDER, arrowcolor=C_TEXT_DIM)
+    style.configure("Studio.Horizontal.TProgressbar", background=C_ACCENT, troughcolor=C_BG_INPUT,
+                    bordercolor=C_BG_INPUT, lightcolor=C_ACCENT, darkcolor=C_ACCENT, thickness=4)
     style.configure(
         "TNotebook.Tab",
-        background=C_BG_CARD,
+        background=C_BG_MAIN,
         foreground=C_TEXT_DIM,
         padding=[14, 8],
         font=("Segoe UI", 9, "bold"),
@@ -95,8 +115,8 @@ def setup_styles(root):
     )
     style.map(
         "TNotebook.Tab",
-        background=[("selected", C_BG_SUBCARD), ("active", C_BG_SUBCARD)],
-        foreground=[("selected", "#60a5fa"), ("active", C_TEXT)],
+        background=[("selected", C_BG_CARD), ("active", C_BG_INPUT)],
+        foreground=[("selected", C_ACCENT), ("active", C_TEXT)],
         lightcolor=[("selected", BTN_BLUE)],     # liseré d'accent en haut de l'onglet actif
         padding=[("selected", (14, 8))],         # clam impose sinon [4, 4, 4, 2]
         expand=[("selected", (0, 0, 0, 0))],     # clam impose sinon [2, 2, 2, 0]
@@ -145,7 +165,7 @@ def make_card(parent, title: str, subtitle: str = "", fill=tk.X, expand=False, s
     hdr.pack(fill=tk.X, pady=(0, 6))
     tk.Label(hdr, text=title, bg=C_BG_CARD, fg=C_TEXT, font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
     if subtitle:
-        tk.Label(hdr, text=subtitle, bg=C_BG_CARD, fg="#60a5fa", font=("Consolas", 8, "bold")).pack(side=tk.RIGHT)
+        tk.Label(hdr, text=subtitle, bg=C_BG_CARD, fg=C_ACCENT, font=("Consolas", 8, "bold")).pack(side=tk.RIGHT)
     return outer
 
 
@@ -156,18 +176,19 @@ def make_label(parent, text: str, dim: bool = False, **kw):
 
 def make_entry(parent, var, width=10):
     return tk.Entry(parent, textvariable=var, width=width, bg=C_BG_INPUT, fg=C_TEXT,
-                    insertbackground=C_TEXT, relief=tk.FLAT, font=("Consolas", 9))
+                    insertbackground=C_TEXT, relief=tk.FLAT,
+                    highlightthickness=1, highlightbackground=C_BORDER, highlightcolor=C_ACCENT, font=("Consolas", 9))
 
 
 def make_check(parent, text: str, var, command=None, bg=C_BG_CARD):
     return tk.Checkbutton(parent, text=text, variable=var, command=command, bg=bg, fg=C_TEXT,
-                          selectcolor=C_BG_INPUT, activebackground=bg, activeforeground=C_TEXT,
+                          selectcolor=C_BG_CARD, activebackground=bg, activeforeground=C_TEXT,
                           font=("Segoe UI", 9), cursor="hand2")
 
 
 def make_radio(parent, text: str, var, value, command=None, bg=C_BG_CARD):
     return tk.Radiobutton(parent, text=text, variable=var, value=value, command=command, bg=bg, fg=C_TEXT,
-                          selectcolor=C_BG_INPUT, activebackground=bg, activeforeground=C_TEXT,
+                          selectcolor=C_BG_CARD, activebackground=bg, activeforeground=C_TEXT,
                           font=("Segoe UI", 9), cursor="hand2")
 
 

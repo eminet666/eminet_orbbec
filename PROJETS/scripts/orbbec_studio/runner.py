@@ -9,6 +9,7 @@ from datetime import datetime
 from tkinter import messagebox
 
 from .paths import SCRIPT_DIR
+from .theme import C_ACCENT, C_ERR, C_OK
 
 MAX_LINES = 400      # dernières lignes de sortie transmises à on_done
 
@@ -52,7 +53,7 @@ class ScriptRunner:
         cmd = [sys.executable, "-u", path] + args
         self.name, self._on_success, self._on_done = script, on_success, on_done
         self._lines = []
-        self.set_status(f"⚙ Exécution : {script}", "#38bdf8", True)
+        self.set_status(f"⚙ Exécution : {script}", C_ACCENT, True)
         self.log(f"\n[{datetime.now():%H:%M:%S}] $ {' '.join(cmd)}\n", "cmd")
         threading.Thread(target=self._worker, args=(cmd, _make_env(env)), daemon=True).start()
 
@@ -149,13 +150,13 @@ class ScriptRunner:
         done, self._on_done = self._on_done, None
         lines = self._lines
         if rc == 0:
-            self.set_status("● Prêt (dernière tâche OK)", "#34d399", False)
+            self.set_status("● Prêt (dernière tâche OK)", C_OK, False)
             self.log(f"[TERMINÉ] {self.name} (code 0)\n", "ok")
             self.ctx.emit("refresh")
             if callable(cb):
                 cb()
         else:
-            self.set_status(f"● Interrompu / Erreur (code {rc})", "#f87171", False)
+            self.set_status(f"● Interrompu / Erreur (code {rc})", C_ERR, False)
             self.log(f"[FIN] {self.name} terminé avec code {rc}\n", "err")
             self.ctx.emit("refresh")
         if callable(done):

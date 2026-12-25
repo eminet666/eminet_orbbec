@@ -6,7 +6,8 @@ from .context import Context
 from .paths import ensure_project_folders
 from .pipeline_bar import PipelineBar
 from .runner import ScriptRunner
-from .theme import BTN_RED, C_BG_CARD, C_BG_MAIN, C_TEXT, C_TEXT_DIM, StudioButton, setup_styles
+from .theme import (BTN_RED, C_BG_CARD, C_BG_INPUT, C_BG_MAIN, C_BORDER, C_CONSOLE_BG, C_CONSOLE_FG, C_ERR, C_OK,
+                    C_TEXT, C_TEXT_DIM, StudioButton, setup_styles)
 
 
 class StudioApp(tk.Tk):
@@ -62,35 +63,41 @@ class StudioApp(tk.Tk):
     def _build_header(self):
         header = tk.Frame(self, bg=C_BG_CARD, padx=16, pady=10)
         header.pack(fill=tk.X)
+        holder = tk.Frame(self, bg=C_BORDER, height=4)      # hauteur fixe : rien ne saute au lancement
+        holder.pack(fill=tk.X)
+        holder.pack_propagate(False)
+        self.progress = ttk.Progressbar(holder, mode="indeterminate", style="Studio.Horizontal.TProgressbar")
         left = tk.Frame(header, bg=C_BG_CARD)
         left.pack(side=tk.LEFT)
         tk.Label(left, text="ORBBEC STUDIO — FEMTO BOLT", bg=C_BG_CARD, fg=C_TEXT,
-                 font=("Segoe UI", 13, "bold")).pack(anchor="w")
+                 font=("Segoe UI", 16, "bold")).pack(anchor="w")
         right = tk.Frame(header, bg=C_BG_CARD)
         right.pack(side=tk.RIGHT)
-        self.lbl_status = tk.Label(right, textvariable=self.var_status, bg="#1e293b", fg="#34d399",
+        self.lbl_status = tk.Label(right, textvariable=self.var_status, bg=C_BG_INPUT, fg=C_OK,
                                    padx=12, pady=5, font=("Segoe UI", 9, "bold"))
         self.btn_stop = StudioButton(right, "■ Arrêt d'urgence", self._stop, color=BTN_RED, state=tk.DISABLED)
         self.btn_stop.pack(side=tk.LEFT)       # l'étiquette d'état n'apparaît que pendant un script ou une erreur
 
     def _build_console(self):
-        frame = tk.Frame(self, bg=C_BG_CARD, padx=10, pady=8)
+        frame = tk.Frame(self, bg=C_BG_CARD, padx=10, pady=8, highlightbackground=C_BORDER, highlightthickness=1)
         frame.pack(fill=tk.X, side=tk.BOTTOM, padx=10, pady=(0, 10))
         bar = tk.Frame(frame, bg=C_BG_CARD)
         bar.pack(fill=tk.X, pady=(0, 4))
         tk.Label(bar, text="CONSOLE D'EXÉCUTION", bg=C_BG_CARD, fg=C_TEXT_DIM,
                  font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT)
-        StudioButton(bar, "Effacer la console", self._clear, font=("Segoe UI", 8, "bold"),
+        StudioButton(bar, "Effacer", self._clear, font=("Segoe UI", 8, "bold"),
                      padx=8, pady=2).pack(side=tk.RIGHT)
-        wrap = tk.Frame(frame, bg="#0b0e14")
+        StudioButton(bar, "Copier", self._copy, font=("Segoe UI", 8, "bold"),
+                     padx=8, pady=2).pack(side=tk.RIGHT, padx=(0, 6))
+        wrap = tk.Frame(frame, bg=C_CONSOLE_BG)
         wrap.pack(fill=tk.X)
         sb = ttk.Scrollbar(wrap)
         sb.pack(side=tk.RIGHT, fill=tk.Y)
-        self.console = tk.Text(wrap, height=8, bg="#0b0e14", fg="#e2e8f0", font=("Consolas", 9),
+        self.console = tk.Text(wrap, height=8, bg=C_CONSOLE_BG, fg=C_CONSOLE_FG, font=("Consolas", 9),
                                relief=tk.FLAT, padx=8, pady=6, yscrollcommand=sb.set)
         self.console.pack(side=tk.LEFT, fill=tk.X, expand=True)
         sb.config(command=self.console.yview)
-        for tag, color in (("cmd", "#38bdf8"), ("ok", "#34d399"), ("err", "#f87171"), ("warn", "#fbbf24")):
+        for tag, color in (("cmd", "#8ab4f8"), ("ok", "#81c995"), ("err", "#f28b82"), ("warn", "#fdd663")):
             self.console.tag_configure(tag, foreground=color)
         self.console.configure(state=tk.DISABLED)
 
@@ -100,6 +107,14 @@ class StudioApp(tk.Tk):
         self.console.see(tk.END)
         self.console.configure(state=tk.DISABLED)
 
+    def _copy(self):
+        """Copie la sélection, sinon toute la console."""
+        ranges = self.console.tag_ranges(tk.SEL)
+        text = self.console.get(*ranges[:2]) if ranges else self.console.get("1.0", "end-1c")
+        if text:
+            self.clipboard_clear()
+            self.clipboard_append(text)
+
     def _clear(self):
         self.console.configure(state=tk.NORMAL)
         self.console.delete("1.0", tk.END)
@@ -108,11 +123,17 @@ class StudioApp(tk.Tk):
     def _set_status(self, text: str, color: str, stop_enabled: bool):
         self.var_status.set(text)
         self.lbl_status.configure(fg=color)
-        if stop_enabled or color == "#f87171":
+        if stop_enabled or color == C_ERR:
             self.lbl_status.pack(side=tk.LEFT, padx=(0, 10), before=self.btn_stop)
         else:
             self.lbl_status.pack_forget()
         self.btn_stop.configure(state=tk.NORMAL if stop_enabled else tk.DISABLED)
+        if stop_enabled:
+            self.progress.pack(fill=tk.BOTH, expand=True)
+            self.progress.start(12)
+        else:
+            self.progress.stop()
+            self.progress.pack_forget()
 
     def _stop(self):
         self.ctx.runner.stop()
