@@ -9,7 +9,7 @@ from ..markdown_viewer import MarkdownViewerWindow
 from ..module import Module
 from ..paths import (ALL_PROJECT_DIRS, DIR_ARCHIVES, DIR_EXPORTS_BLEND, DIR_EXPORTS_FBX, DIR_EXPORTS_GLB,
                      DIR_EXPORTS_OBJ, PROJETS_DIR, open_path_in_os)
-from ..theme import BTN_GREEN, C_BG_CARD, C_BG_MAIN, C_BG_SUBCARD, StudioButton, make_card
+from ..theme import BTN_BLUE, BTN_GREEN, C_BG_CARD, C_BG_MAIN, C_BORDER, StudioButton, make_card
 
 EXPORTS = [(DIR_EXPORTS_BLEND, "*.blend"), (DIR_EXPORTS_FBX, "*.fbx"),
            (DIR_EXPORTS_GLB, "*.glb"), (DIR_EXPORTS_OBJ, "*.obj")]
@@ -24,7 +24,7 @@ class GuidesModule(Module):
 
         left = make_card(box, "Explorateur — PROJETS\\", "Dossiers & résultats", side=tk.LEFT,
                          fill=tk.BOTH, expand=True, padx=(0, 6), pady=0)
-        tf = tk.Frame(left, bg=C_BG_SUBCARD)
+        tf = tk.Frame(left, bg=C_BORDER, padx=1, pady=1)
         tf.pack(fill=tk.BOTH, expand=True, pady=(2, 8))
         self.tree_dirs = ttk.Treeview(tf, columns=("count", "desc"), show="tree headings", height=11)
         self.tree_dirs.heading("#0", text="Dossier", anchor="w")
@@ -38,12 +38,12 @@ class GuidesModule(Module):
         row = tk.Frame(left, bg=C_BG_CARD)
         row.pack(fill=tk.X)
         StudioButton(row, "↻ Actualiser", self.refresh).pack(side=tk.LEFT, padx=(0, 6))
-        StudioButton(row, "Ouvrir dernier export 3D", self._open_latest_export,
-                     color=BTN_GREEN).pack(side=tk.LEFT)
+        self.btn_latest = StudioButton(row, "Ouvrir dernier export 3D", self._open_latest_export, color=BTN_GREEN)
+        self.btn_latest.pack(side=tk.LEFT)
 
         right = make_card(box, "Guides & Tutoriels (.md / .pdf)", "PROJETS\\archives\\", side=tk.LEFT,
                           fill=tk.BOTH, expand=True, padx=(6, 0), pady=0)
-        gf = tk.Frame(right, bg=C_BG_SUBCARD)
+        gf = tk.Frame(right, bg=C_BORDER, padx=1, pady=1)
         gf.pack(fill=tk.BOTH, expand=True, pady=(2, 8))
         self.tree_guides = ttk.Treeview(gf, columns=("type", "size"), show="tree headings", height=11)
         self.tree_guides.heading("#0", text="Document", anchor="w")
@@ -56,7 +56,9 @@ class GuidesModule(Module):
         self.tree_guides.bind("<Double-1>", lambda _e: self._open_guide())
         row = tk.Frame(right, bg=C_BG_CARD)
         row.pack(fill=tk.X)
-        StudioButton(row, "📖 Ouvrir dans une fenêtre séparée", self._open_guide).pack(side=tk.LEFT, padx=(0, 6))
+        self.btn_guide = StudioButton(row, "📖 Ouvrir le guide", self._open_guide, color=BTN_BLUE)
+        self.btn_guide.pack(side=tk.LEFT, padx=(0, 6))
+        self.tree_guides.bind("<<TreeviewSelect>>", lambda _e: self._update_buttons())
         StudioButton(row, "📂 Ouvrir archives\\", lambda: open_path_in_os(DIR_ARCHIVES)).pack(side=tk.LEFT)
 
         self.ctx.on("refresh", self.refresh)
@@ -85,6 +87,13 @@ class GuidesModule(Module):
             kb = max(1, os.path.getsize(g) // 1024)
             self.tree_guides.insert("", tk.END, iid=g, text=f"{'📘' if ext == 'MD' else '📕'} {os.path.basename(g)}",
                                     values=(ext, f"{kb} Ko"))
+        self._update_buttons()
+
+    def _update_buttons(self):
+        """Un bouton n'est coloré que s'il est utilisable."""
+        has_export = any(glob.glob(os.path.join(d, pat)) for d, pat in EXPORTS)
+        self.btn_latest.configure(state=tk.NORMAL if has_export else tk.DISABLED)
+        self.btn_guide.configure(state=tk.NORMAL if self.tree_guides.selection() else tk.DISABLED)
 
     def _open_dir(self):
         sel = self.tree_dirs.selection()

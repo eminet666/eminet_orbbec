@@ -6,7 +6,8 @@ from pathlib import Path
 from tkinter import ttk
 
 from .paths import open_path_in_os
-from .theme import BTN_GREY, C_BG_CARD, C_BG_MAIN, C_TEXT, C_TEXT_MUTED, StudioButton
+from .theme import (BTN_GREY, C_ACCENT, C_BG_CARD, C_BG_INPUT, C_BG_MAIN, C_BORDER, C_TEXT, C_TEXT_DIM, C_TEXT_MUTED,
+                    StudioButton)
 
 
 class MarkdownViewerWindow(tk.Toplevel):
@@ -49,6 +50,9 @@ class MarkdownViewerWindow(tk.Toplevel):
             fg=C_TEXT,
             insertbackground=C_TEXT,
             relief=tk.FLAT,
+            highlightthickness=1,
+            highlightbackground=C_BORDER,
+            highlightcolor=C_BORDER,
             padx=16,
             pady=14,
             font=("Segoe UI", 10),
@@ -62,21 +66,21 @@ class MarkdownViewerWindow(tk.Toplevel):
         self.text.configure(state=tk.DISABLED)
 
     def _configure_tags(self):
-        self.text.tag_configure("h1", font=("Segoe UI", 16, "bold"), foreground="#60a5fa", spacing1=10, spacing3=6)
-        self.text.tag_configure("h2", font=("Segoe UI", 13, "bold"), foreground="#38bdf8", spacing1=10, spacing3=4)
-        self.text.tag_configure("h3", font=("Segoe UI", 11, "bold"), foreground="#34d399", spacing1=8, spacing3=3)
-        self.text.tag_configure("bold", font=("Segoe UI", 10, "bold"), foreground="#f8fafc")
+        self.text.tag_configure("h1", font=("Segoe UI", 16, "bold"), foreground=C_ACCENT, spacing1=10, spacing3=6)
+        self.text.tag_configure("h2", font=("Segoe UI", 13, "bold"), foreground=C_TEXT, spacing1=10, spacing3=4)
+        self.text.tag_configure("h3", font=("Segoe UI", 11, "bold"), foreground=C_TEXT, spacing1=8, spacing3=3)
+        self.text.tag_configure("bold", font=("Segoe UI", 10, "bold"), foreground=C_TEXT)
         self.text.tag_configure(
             "code_inline",
             font=("Consolas", 9, "bold"),
-            foreground="#fbbf24",
-            background="#283044",
+            foreground=C_TEXT,
+            background=C_BG_INPUT,
         )
         self.text.tag_configure(
             "code_block",
             font=("Consolas", 9),
-            foreground="#a7f3d0",
-            background="#0f172a",
+            foreground=C_TEXT,
+            background=C_BG_INPUT,
             lmargin1=16,
             lmargin2=16,
             rmargin=16,
@@ -84,7 +88,7 @@ class MarkdownViewerWindow(tk.Toplevel):
             spacing3=2,
         )
         self.text.tag_configure("bullet", lmargin1=14, lmargin2=28, foreground=C_TEXT)
-        self.text.tag_configure("quote", lmargin1=16, lmargin2=24, foreground="#cbd5e1", font=("Segoe UI", 10, "italic"))
+        self.text.tag_configure("quote", lmargin1=16, lmargin2=24, foreground=C_TEXT_DIM, font=("Segoe UI", 10, "italic"))
         self.text.tag_configure("hr", foreground=C_TEXT_MUTED)
 
     def _insert_inline_formatted(self, line: str, base_tag: str | None = None):
@@ -144,7 +148,3 @@ class MarkdownViewerWindow(tk.Toplevel):
             else:
                 self._insert_inline_formatted(line)
                 self.text.insert(tk.END, "\n")
-
-
-# ==============================================================================
-# APPLICATION PRINCIPALE : ORBBEC STUDIO GUI
