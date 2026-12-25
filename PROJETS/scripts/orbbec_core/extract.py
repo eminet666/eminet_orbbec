@@ -47,6 +47,10 @@ def extract_skeleton(bag_path, out_path=None, detector="mediapipe", start: float
     cal = Calibration.from_bag(bag)
     if not cal.has_color:
         raise ValueError("Calibration couleur introuvable dans le .bag.")
+    if not cal.has_extrinsics:
+        raise ValueError("Extrinsèque profondeur -> couleur absente ou illisible dans ce .bag : "
+                         "les deux images ne peuvent pas être alignées, extraction arrêtée. "
+                         "Refaites la capture avec Orbbec Viewer (flux Color et Depth activés).")
     c = cal.color
     intr = (c.fx, c.fy, c.cx, c.cy)
 

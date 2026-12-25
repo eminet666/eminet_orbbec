@@ -29,6 +29,8 @@ TABS = {
         ("extract_skeleton.py", "tracks.py", ["def ghost_fragments", "def track_features", "ghost_filter", "def duplicate_ids"]),
         ("extract_skeleton.py", "extract.py", ["ghost_filter", "track_features", "dedupe", "duplicate_ids", "Aucune personne retenue"]),
         ("extract_skeleton.py", "detect.py", ["def model_ok", "def _download", ".part", "os.replace", "timeout="]),
+        ("extract_skeleton.py", "calib.py", ["has_extrinsics"]),
+        ("extract_skeleton.py", "extract.py", ["not cal.has_extrinsics"]),
         ("view_skeleton.py", "view_skeleton.py", ["--other", "--png", "def build_scene", "class Seq", "class Camera"]),
         ("view_skeleton.py", "extract_module.py", ["view_skeleton.py", "def run_view", "BTN_GREEN"]),
         ("play_overlay.py", "play_overlay.py", ["--skel", "--clean", "--bag", "--png", "def draw_skel", "class Skel", "source_bag", "def draw_panel", "def panel_items"]),

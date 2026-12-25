@@ -63,6 +63,7 @@ class Calibration:
         self.depth = Intrinsics(depth.fx, depth.fy, depth.cx, depth.cy, depth.width, depth.height)
         self._depth_dist = _cv_dist(depth.dist)
         self.has_color = color is not None
+        self.has_extrinsics = False
         self.color: Intrinsics | None = None
         self.R_dc = np.eye(3)                 # profondeur -> couleur
         self.t_dc = np.zeros(3)               # mètres
@@ -70,7 +71,11 @@ class Calibration:
             self.color = Intrinsics(color.fx, color.fy, color.cx, color.cy, color.width, color.height)
             self._color_dist = _cv_dist(color.dist)
             # l'extrinsèque est stocké dans le profil du flux profondeur
-            if np.abs(depth.rotation).sum() > 1e-6:
+            R, t = np.asarray(depth.rotation, np.float64), np.asarray(depth.translation_mm, np.float64)
+            # absente (zéros) ou illisible : l'identité reste, à l'appelant de refuser ou non
+            self.has_extrinsics = bool(np.isfinite(R).all() and np.isfinite(t).all()
+                                       and np.linalg.svd(R, compute_uv=False).min() > 0.5)
+            if self.has_extrinsics:
                 self.R_dc = orthonormalize(depth.rotation)
                 self.t_dc = depth.translation_mm.astype(np.float64) / 1000.0
             self.map1, self.map2 = cv2.initUndistortRectifyMap(
