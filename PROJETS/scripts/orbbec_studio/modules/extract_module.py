@@ -14,6 +14,17 @@ from ..theme import (BTN_BLUE, BTN_GREEN, BTN_GREY, C_BG_CARD, C_BG_INPUT, C_BOR
 from ..widgets import CleanCard, Collapsible, FilePicker, VerdictCard, require_file
 
 
+class RawFirstPicker(FilePicker):
+    """Sélecteur du squelette : sans choix valide, prend le brut le plus récent plutôt qu'un _clean.npz."""
+
+    def refresh(self):
+        if not (self.path and os.path.isfile(self.path)):
+            raws = [f for f in list_files(self.folder, self.pattern) if not f.lower().endswith("_clean.npz")]
+            if raws:
+                self.ctx.set(self.key, raws[0])
+        super().refresh()
+
+
 class ExtractModule(Module):
     title = "2. Data (.txt / .npz)"
 
@@ -91,8 +102,8 @@ class ExtractModule(Module):
 
         # -- 2B contrôle + nettoyage --
         cl = make_card(box, "2B. Contrôle et nettoyage", "check_capture.py / clean_skeleton.py")
-        FilePicker(cl, self.ctx, "skel", DIR_CAPTURES_NPX, "skeleton_3d_*.npz",
-                   filetypes=[("Squelette NPZ", "*.npz"), ("Tous", "*.*")]).pack(fill=tk.X, pady=(2, 6))
+        RawFirstPicker(cl, self.ctx, "skel", DIR_CAPTURES_NPX, "skeleton_3d_*.npz",
+                       filetypes=[("Squelette NPZ", "*.npz"), ("Tous", "*.*")]).pack(fill=tk.X, pady=(2, 6))
         self.v_notpose, self.v_level = tk.BooleanVar(value=False), tk.BooleanVar(value=False)   # T-pose présumée (guide de tournage)
         self.v_cutoff, self.v_height = tk.StringVar(value="1.0"), tk.StringVar()
         self.v_cstart, self.v_cend, self.v_zmin = tk.StringVar(), tk.StringVar(), tk.StringVar(value="1.2")
