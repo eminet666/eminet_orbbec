@@ -10,6 +10,7 @@ import contextlib
 import os
 import sys
 import urllib.request
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -52,13 +53,53 @@ class Detection:
     bbox: tuple              # (x1,y1,x2,y2)
 
 
+def model_ok(path: str | Path) -> bool:
+    """Un .task est une archive zip : un fichier tronqué ou abîmé échoue ici."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return z.testzip() is None
+    except Exception:
+        return False
+
+
+def _download(url: str, dest: Path, timeout: float = 30.0) -> None:
+    """Télécharge dans dest.part ; dest n'est remplacé que par un fichier complet et valide."""
+    part = dest.with_name(dest.name + ".part")
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp, open(part, "wb") as f:
+            total = int(resp.headers.get("Content-Length") or 0)
+            done, step = 0, 10
+            while chunk := resp.read(256 * 1024):
+                f.write(chunk)
+                done += len(chunk)
+                while total and step <= 100 and done * 100 >= total * step:
+                    print(f"  {step} %  ({total / 1e6:.1f} Mo)", flush=True)
+                    step += 10
+        if total and done != total:
+            raise OSError(f"téléchargement incomplet : {done} octets sur {total}")
+        if not model_ok(part):
+            raise OSError("le fichier reçu n'est pas un modèle valide")
+        os.replace(part, dest)
+    finally:
+        part.unlink(missing_ok=True)      # déjà renommé si tout s'est bien passé
+
+
 def ensure_mediapipe_model(models_dir: str | Path) -> str:
     models_dir = Path(models_dir)
     models_dir.mkdir(parents=True, exist_ok=True)
     p = models_dir / MP_MODEL_NAME
-    if not p.is_file():
-        print(f"Téléchargement du modèle MediaPipe ({MP_MODEL_NAME}) ...")
-        urllib.request.urlretrieve(MP_MODEL_URL, str(p))
+    if p.is_file():
+        if model_ok(p):
+            return str(p)
+        print(f"Modèle MediaPipe incomplet ou abîmé : {p}", flush=True)
+    print(f"Téléchargement du modèle MediaPipe ({MP_MODEL_NAME}) ...", flush=True)
+    try:
+        _download(MP_MODEL_URL, p)
+    except Exception as e:
+        raise RuntimeError(
+            f"Téléchargement du modèle MediaPipe impossible : {e}\n"
+            f"Vérifiez la connexion et relancez, ou téléchargez\n  {MP_MODEL_URL}\n"
+            f"et copiez le fichier dans\n  {models_dir}") from e
     return str(p)
 
 

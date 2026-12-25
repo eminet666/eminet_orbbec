@@ -18,7 +18,6 @@
 ## Défauts connus
 - Aperçu d'extraction déformé en couleur 4:3.
 - Trames sans couleur sautées alors que le .npz annonce une cadence régulière.
-- Téléchargement du modèle MediaPipe : un fichier partiel est gardé.
 - Extrinsèque absente : alignement faux sans avertissement.
 - Plus de 400 lignes : clean.py, rigmotion.py, cloud_builder.py, rig_module.py.
 - selftest_onglets.py ne teste pas le traitement.
@@ -26,10 +25,9 @@
 ## Non testé
 Mac ; export .bag sans lz4 (repli BZ2) avec Orbbec Viewer.
 
-## Phase 3 (interface claire)
-- Fait : lots 3.1 à 3.5, lecteur .bag en clair.
-- Reste : lot 3.6 (onglet 4).
-- Défauts : sélecteur "skel" prend les _clean.npz ; tableaux non affichés dans le lecteur de guides.
-- Nettoyage à valider : sdk_loader.py, bag\diag_bag.py, orbbec_core\player_widget.py, orbbec_core\timeline.py.
-
-Retirer aussi rig_module.py de la liste « Plus de 400 lignes
+## Phase 3 (interface claire) : terminée
+- Fait : lots 3.1 à 3.6, lecteur .bag en clair.
+- Corrigé : sélecteur « Brut » (brut choisi par défaut).
+- Nettoyage fait : sdk_loader.py, bag\diag_bag.py, orbbec_core\player_widget.py, orbbec_core\timeline.py.
+- Reste : tableaux non affichés dans le lecteur de guides.
+- En attente : Blender 4.5 par défaut (la 5.0 fonctionne).
