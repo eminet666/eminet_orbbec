@@ -213,7 +213,7 @@ class CloudModule(Module):
 
     def _browse_blender(self):
         opts = {"initialdir": r"C:\Program Files\Blender Foundation"} if os.path.isdir(r"C:\Program Files\Blender Foundation") else {}
-        path = filedialog.askopenfilename(title="Sélectionner blender.exe", filetypes=[("Blender", "blender.exe"),
+        path = filedialog.askopenfilename(title="Sélectionner blender.exe", filetypes=[("Blender", "blender.exe;Blender;blender"),
                                           ("Exécutables", "*.exe"), ("Tous", "*.*")], **opts)
         if path:
             self.v_exe.set(os.path.normpath(path))

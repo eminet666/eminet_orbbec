@@ -43,5 +43,7 @@ Règles de patch et de commandes PowerShell : skill `outils-python-pipeline` (re
 - Dossier courant des commandes : `D:\GITHUB\eminet_orbbec\PROJETS\scripts`.
 
 ## Règles de code
-- Aucune dépendance à `pyorbbecsdk`. Un seul analyseur de `.bag` : `orbbec_core.BagReader`.
+- Aucune dépendance à `pyorbbecsdk`. Un seul lecteur de `.bag` : `orbbec_core.BagReader` (`bag_reader.py`, `bag_format.py`, `bag_types.py`). `orbbec_export` ne sert qu'à réécrire des `.bag`.
+- Blender se détecte uniquement avec `blender_path.find_blender()`.
+- Nouvelle dépendance Python : l'ajouter à `requirements.txt`.
 - Repère de 300 lignes par fichier (plafond 400), découpage par responsabilité.

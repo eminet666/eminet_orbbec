@@ -84,5 +84,5 @@ def open_path_in_os(path: str):
 
 
 def find_blender_executable() -> str:
-    found = sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)
-    return found[0] if found else "blender"
+    from blender_path import find_blender                    # racine scripts\\, ajoutée par le lanceur
+    return find_blender() or "blender"

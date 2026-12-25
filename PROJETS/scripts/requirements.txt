@@ -1,0 +1,11 @@
+# Python 3.12 (64 bits, avec Tkinter). Installation : pip install -r requirements.txt
+numpy
+opencv-python
+scipy
+pillow
+mediapipe
+ultralytics
+lap
+lz4
+# Facultatif : suppression vers la corbeille
+send2trash

@@ -15,7 +15,7 @@ L'original n'est jamais modifié. Étapes (dans la copie de travail) :
   7. contrôles puis enregistrement du .blend.
 Autres profils : Mixamo = déjà normé (rien à faire) ; metarig Rigify ou rig inconnu = non pris en charge (message, code 1).
 """
-import argparse, glob, os, subprocess, sys
+import argparse, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -237,7 +237,9 @@ def main_plain():
     if not os.path.isfile(a.model):
         print(f"Fichier introuvable : {a.model}")
         return 1
-    exe = a.blender or next(iter(sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)), None)
+    sys.path.insert(0, os.path.dirname(HERE))
+    from blender_path import find_blender
+    exe = a.blender or find_blender()
     if not exe or not os.path.isfile(exe):
         print("Blender introuvable : utilisez --blender CHEMIN\\blender.exe")
         return 1

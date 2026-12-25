@@ -20,17 +20,17 @@ Chaque étape est lancée par un clic : rien ne s'enchaîne automatiquement. Un 
 | **1. Captures (.bag)** | Choix du `.bag` actif, explorateur de fichiers (sous-dossiers, renommer, supprimer), lecteur avec découpe IN/OUT. |
 | **2. Data (.txt / .npz)** | Extraction du squelette 3D (MediaPipe, ou YOLO + BoT-SORT + MediaPipe pour 1 à 4 corps), contrôle de la capture, nettoyage. |
 | **3. Models 3D Rig** | Squelette nettoyé → `.bvh`, ou `.blend` animé (mannequin ou modèle riggé, rig Mixamo par défaut), avec exports `.fbx` / `.glb`. Blender tourne en arrière-plan. |
-| **4. Point Cloud** | Nuages de points et maillages (`.txt`, `.obj`, `.glb`, `.fbx`). *En cours de développement.* |
+| **4. Point Cloud** | Nuages de points et maillages (`.txt`, `.obj`, `.glb`, `.fbx`). La carte « Créer le nuage » part du `.bag` actif. |
 
-État actuel : MediaPipe validé ; YOLO multi-corps à tester ; onglet 4 à construire.
+État actuel : MediaPipe validé ; nuages de points fonctionnels ; YOLO multi-corps à tester.
 
 ## Prérequis
 
 - **Capture** (Windows) : caméra **Orbbec Femto Bolt**, alimentation 12 V, port USB 3.x, **Orbbec Viewer** (installé avec l'Orbbec SDK).
 - **Traitement** (Windows, et Mac pour tout sauf la capture) : **Python 3.12** (64 bits, avec Tkinter) dans un environnement virtuel.
 - **Aucun `pyorbbecsdk`** : les `.bag` sont lus par le lecteur intégré (`orbbec_core`), sans SDK ni compilation.
-- **Blender 4.2 ou 5.0** (Windows : détecté dans `C:\Program Files\Blender Foundation\`, sinon à indiquer dans l'onglet 3 ; Mac : détection à ajouter).
-- Paquets Python : `numpy`, `opencv-python`, `scipy`, `pillow`, `mediapipe`, `ultralytics`, `lap`, `lz4`. Facultatif : `send2trash` (suppression vers la corbeille).
+- **Blender 4.2 ou 5.0** (détecté automatiquement sur Windows et Mac, sinon à indiquer dans l'onglet 3 ou 4 ; Mac non testé).
+- Paquets Python : `pip install -r requirements.txt`.
 
 Les guides d'installation de `archives\` sont en cours de réécriture.
 
@@ -92,7 +92,7 @@ L'outil mocap sur fichiers `.bvh` est une application **indépendante** : le dé
 
 ## Statut
 
-Version 0.7 : fonctionnelle, en cours de refonte (interface claire, un seul lecteur de `.bag`, onglet nuages de points). Voir `BILAN_ET_PROGRAMME.md`.
+Version 0.7 : fonctionnelle, en cours de refonte (interface claire à faire). Voir `BILAN_ET_PROGRAMME.md`.
 
 ## Licence
 

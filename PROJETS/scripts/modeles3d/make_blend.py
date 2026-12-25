@@ -7,14 +7,16 @@ make_blend.py - Lance Blender en arrière-plan sur un squelette nettoyé (.npz) 
 
 Les options inconnues sont transmises à npz_to_blend.py (--person, --prefix, --name, --camera-height, --lift, --out).
 """
-import argparse, glob, os, subprocess, sys
+import argparse, os, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser()
 ap.add_argument("npz")
 ap.add_argument("--blender", default=None)
 a, rest = ap.parse_known_args()
-exe = a.blender or next(iter(sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)), None)
+sys.path.insert(0, os.path.dirname(here))
+from blender_path import find_blender
+exe = a.blender or find_blender()
 if not exe or not os.path.isfile(exe):
     sys.exit("Blender introuvable : utilisez --blender CHEMIN\\blender.exe")
 cmd = [exe, "--background", "--python", os.path.join(here, "npz_to_blend.py"), "--", os.path.abspath(a.npz)] + rest

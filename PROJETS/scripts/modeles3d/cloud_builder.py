@@ -19,7 +19,6 @@ Le .fbx et le .blend sont construits par Blender (cloud_scene_bpy.py) : une visi
 à --fps images par seconde. Options qui font varier la taille du fichier : --ratio (densité), --frame-step, --shape, --color.
 """
 import argparse
-import glob
 import json
 import os
 import shutil
@@ -30,6 +29,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from blender_path import find_blender as _detect_blender
 from camera_height import find_camera_height           # hauteur caméra lue dans le squelette du même .bag
 
 try:                                   # la console de l'interface lit de l'UTF-8
@@ -373,8 +374,7 @@ def write_glb(P, a, out: str):
 def find_blender(custom):
     if custom:
         return custom if (os.path.isfile(custom) or shutil.which(custom)) else None
-    found = sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)
-    return found[0] if found else shutil.which("blender")
+    return _detect_blender()
 
 
 def run_blender(P, a, out_fbx, out_blend):

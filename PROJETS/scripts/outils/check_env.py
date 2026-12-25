@@ -158,11 +158,12 @@ except Exception as e:
     report(OK, f"pyorbbecsdk non chargé ({type(e).__name__}) - non requis pour la nouvelle chaîne hors-ligne")
 
 # --- Blender ---------------------------------------------------------------
-found = sorted(glob.glob(r"C:\Program Files\Blender Foundation\Blender*\blender.exe"), reverse=True)
+from blender_path import find_blender
+found = find_blender()
 if found:
-    report(OK, f"Blender : {found[0]}")
+    report(OK, f"Blender : {found}")
 else:
-    report(WARN, "Blender introuvable dans C:\\Program Files\\Blender Foundation\\",
+    report(WARN, "Blender introuvable",
            "Utilisez 'Parcourir' dans l'onglet 4 ou installez Blender 5.0")
 
 # --- Dossiers du projet -----------------------------------------------------
