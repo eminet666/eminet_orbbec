@@ -10,7 +10,7 @@ from tkinter import messagebox, simpledialog, ttk
 
 from .context import Context
 from .paths import list_files
-from .theme import C_BG_CARD, C_BG_SUBCARD, C_TEXT_DIM, C_TEXT_MUTED, StudioButton
+from .theme import BTN_RED, C_BG_CARD, C_BORDER, C_TEXT_DIM, C_TEXT_MUTED, StudioButton
 
 try:                                    # corbeille Windows si `pip install send2trash`, sinon suppression définitive
     from send2trash import send2trash
@@ -44,7 +44,7 @@ class FileExplorer(tk.Frame):
 
         self.lbl_path = tk.Label(self, bg=bg, fg=C_TEXT_DIM, anchor="w", font=("Consolas", 9))
         self.lbl_path.pack(fill=tk.X, pady=(0, 4))
-        wrap = tk.Frame(self, bg=C_BG_SUBCARD)
+        wrap = tk.Frame(self, bg=C_BORDER, padx=1, pady=1)
         wrap.pack(fill=tk.BOTH, expand=True)
         self.tree = ttk.Treeview(wrap, columns=tuple(_COLS), show="headings", height=height, selectmode="extended")
         for c, (label, width, anchor) in _COLS.items():
@@ -69,7 +69,8 @@ class FileExplorer(tk.Frame):
         StudioButton(bar, "📁+ Nouveau dossier", self.new_folder).pack(side=tk.LEFT, padx=(0, 10))
         self.lbl = tk.Label(bar, bg=bg, fg=C_TEXT_MUTED, font=("Segoe UI", 8))
         self.lbl.pack(side=tk.LEFT)
-        StudioButton(bar, "🗑 Supprimer", self.delete_selected).pack(side=tk.RIGHT)
+        self.btn_delete = StudioButton(bar, "🗑 Supprimer", self.delete_selected, color=BTN_RED, state=tk.DISABLED)
+        self.btn_delete.pack(side=tk.RIGHT)
         tk.Label(bar, text="F2 renommer · Suppr supprimer · ⌫ dossier parent", bg=bg, fg=C_TEXT_MUTED,
                  font=("Segoe UI", 8)).pack(side=tk.RIGHT, padx=10)
 
@@ -114,6 +115,7 @@ class FileExplorer(tk.Frame):
         rel = os.path.relpath(self.cwd, self.root)
         self.lbl_path.configure(text="📂 " + os.path.basename(self.root) + ("" if rel == "." else "\\" + rel))
         self.lbl.configure(text=f"{len(rows)} fichier(s), {len(dirs)} dossier(s)")
+        self._update_delete()
 
     def _sort(self, col: str):
         self.sort_rev = not self.sort_rev if col == self.sort_col else (col != "name")
@@ -130,7 +132,11 @@ class FileExplorer(tk.Frame):
     def select_all(self):
         self.tree.selection_set([i for i in self.tree.get_children() if i != _UP and not os.path.isdir(i)])
 
+    def _update_delete(self):
+        self.btn_delete.configure(state=tk.NORMAL if self._real(self.tree.selection()) else tk.DISABLED)
+
     def _on_select(self):
+        self._update_delete()
         sel = self.tree.selection()
         if not self._busy and len(sel) == 1 and sel[0] != _UP and not os.path.isdir(sel[0]):
             self.ctx.set(self.key, sel[0])

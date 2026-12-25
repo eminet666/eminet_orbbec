@@ -7,7 +7,7 @@ from tkinter import messagebox
 from ..file_explorer import FileExplorer
 from ..module import Module
 from ..paths import DIR_CAPTURES_BAG, find_latest_file
-from ..theme import BTN_BLUE, C_BG_SUBCARD, C_TEXT_MUTED, StudioButton, make_card, make_check, make_label, make_row
+from ..theme import BTN_BLUE, C_BG_SUBCARD, C_TEXT, C_TEXT_MUTED, StudioButton, make_card, make_check, make_label, make_row
 from ..widgets import FilePicker, require_file
 
 FLUX = (("color", "RVB"), ("depth", "Depth"), ("ir", "IR"))
@@ -50,8 +50,8 @@ class BagModule(Module):
         self._flux = {}
         for kind, label in FLUX:
             var = tk.BooleanVar(value=False)
-            chk = make_check(r, label, var)
-            chk.configure(disabledforeground=C_TEXT_MUTED)
+            chk = make_check(r, label, var, command=self._update_extract)
+            chk.configure(disabledforeground=C_TEXT_MUTED, state="disabled")     # activé si le flux existe
             chk.pack(side=tk.LEFT, padx=(0, 14))
             self._flux[kind] = (chk, var)
         self.btn_export = StudioButton(r, "▶ Extraire (.mp4)", self.extract_streams, color=BTN_BLUE)
@@ -67,8 +67,11 @@ class BagModule(Module):
         self.picker.pack(fill=tk.X, pady=(2, 6))
         info = tk.Frame(card, bg=C_BG_SUBCARD, padx=10, pady=7)
         info.pack(fill=tk.X)
-        tk.Label(info, textvariable=self.var_info, bg=C_BG_SUBCARD, fg="#38bdf8",
-                 font=("Consolas", 9, "bold")).pack(anchor="w")
+        tk.Label(info, textvariable=self.var_info, bg=C_BG_SUBCARD, fg=C_TEXT,
+                 font=("Consolas", 9)).pack(anchor="w")
+
+        self.btn_play = next(w for w in self.picker.winfo_children()
+                             if isinstance(w, StudioButton) and w.cget("text") == "▶ Lire")
 
         self.explorer = FileExplorer(card, self.ctx, "bag", DIR_CAPTURES_BAG, "*.bag", height=8)
         self.explorer.pack(fill=tk.BOTH, expand=True, pady=(10, 0))
@@ -93,7 +96,14 @@ class BagModule(Module):
                 var.set(False)
             elif not was_on:
                 var.set(True)                                # flux nouvellement disponible : coché par défaut
-        self.btn_export.configure(state="normal" if present else "disabled")
+        self._update_extract()
+        if hasattr(self, "btn_play"):
+            self.btn_play.configure(state="normal" if path and os.path.isfile(path) else "disabled")
+
+    def _update_extract(self):
+        """« Extraire » n'est actif que si au moins un flux est coché."""
+        any_on = any(var.get() for _chk, var in self._flux.values())
+        self.btn_export.configure(state="normal" if any_on else "disabled")
 
     def play(self):
         bag = self.ctx.get("bag")
