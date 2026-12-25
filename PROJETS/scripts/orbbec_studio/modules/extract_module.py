@@ -55,7 +55,9 @@ class ExtractModule(Module):
                                       "Garde l'identité de chaque personne après un croisement.")
         r = make_row(self.box_yolo)
         make_label(r, "Max pers. :").pack(side=tk.LEFT)
-        self.spin = tk.Spinbox(r, from_=1, to=4, width=3, textvariable=self.v_max, bg=C_BG_INPUT, fg=C_TEXT)
+        self.spin = tk.Spinbox(r, from_=1, to=4, width=3, textvariable=self.v_max, bg=C_BG_INPUT, fg=C_TEXT,
+                               relief=tk.FLAT, buttonbackground=C_BG_INPUT, highlightthickness=1,
+                               highlightbackground=C_BORDER)
         self.spin.pack(side=tk.LEFT, padx=(4, 12))
         make_label(r, "Modèle :").pack(side=tk.LEFT)
         self.combo = ttk.Combobox(r, textvariable=self.v_model, state="readonly", width=11,
@@ -83,7 +85,8 @@ class ExtractModule(Module):
         make_check(r, "Vidéo de contrôle (.mp4)", self.v_preview).pack(side=tk.LEFT, padx=(0, 14))
         make_check(r, "Pose rigide (--rigid-fit, expérimental : os raccourcis, non recommandé)", self.v_rigid).pack(side=tk.LEFT)
         r = make_row(ex)
-        StudioButton(r, "▶ Extraire (.npz brut)", self.run_extract, color=BTN_BLUE).pack(side=tk.LEFT)
+        self.btn_extract = StudioButton(r, "▶ Extraire (.npz brut)", self.run_extract, color=BTN_BLUE)
+        self.btn_extract.pack(side=tk.LEFT)
         self._detector_changed()
 
         # -- 2B contrôle + nettoyage --
@@ -97,10 +100,15 @@ class ExtractModule(Module):
         labeled_entry(r, "Taille réelle du danseur (m, facultatif) :", self.v_height, 5)
         make_label(r, "sert au contrôle d'échelle", dim=True).pack(side=tk.LEFT)
         r = make_row(cl)
-        StudioButton(r, "✔ Vérifier la capture (brut)", self.run_check, color=BTN_GREY).pack(side=tk.LEFT, padx=(0, 10))
-        StudioButton(r, "▶ Nettoyer (_clean.npz)", self.run_clean, color=BTN_BLUE).pack(side=tk.LEFT, padx=(0, 10))
-        StudioButton(r, "👁 Voir en 3D", self.run_view, color=BTN_GREEN).pack(side=tk.LEFT, padx=(0, 10))
-        StudioButton(r, "🎞 Lire le .bag + squelette", self.run_play, color=BTN_GREEN).pack(side=tk.LEFT)
+        self.raw_buttons, self.skel_buttons = [], []
+        for text, command, color, group in (
+                ("✔ Vérifier la capture (brut)", self.run_check, BTN_GREY, self.raw_buttons),
+                ("▶ Nettoyer (_clean.npz)", self.run_clean, BTN_BLUE, self.raw_buttons),
+                ("👁 Voir en 3D", self.run_view, BTN_GREEN, self.skel_buttons),
+                ("🎞 Lire le .bag + squelette", self.run_play, BTN_GREEN, self.skel_buttons)):
+            b = StudioButton(r, text, command, color=color)
+            b.pack(side=tk.LEFT, padx=(0, 10))
+            group.append(b)
         adv = Collapsible(cl, "Réglages avancés du nettoyage (T-pose, niveau, lissage, plage conservée)")
         adv.pack(fill=tk.X, pady=(6, 0))
         r = make_row(adv.body)
@@ -119,8 +127,21 @@ class ExtractModule(Module):
         self.clean_card = CleanCard(cl)                      # résumé du nettoyage, affiché après « Nettoyer »
         self.ctx.on("skel_changed", lambda _p: (self.verdict.clear(), self.clean_card.clear()))
         make_label(box, "Le squelette nettoyé est repris par l'onglet 3 (Rig). "
-                        "Nuages de points (.txt / séquence) : onglet 4, à venir.", dim=True,
+                        "Nuages de points : onglet 4.", dim=True,
                    bg=parent["bg"]).pack(anchor="w", padx=4, pady=(4, 0))
+        for event in ("bag_changed", "skel_changed", "refresh"):
+            self.ctx.on(event, self._update_buttons)
+        self._update_buttons()
+
+    def _update_buttons(self, *_args):
+        """Un bouton n'est actif que si le fichier qu'il lui faut existe."""
+        bag, skel = self.ctx.get("bag"), self.ctx.get("skel")
+        has_skel = bool(skel) and os.path.isfile(skel)
+        is_raw = has_skel and "_clean" not in os.path.basename(skel).lower()
+        self.btn_extract.configure(state=tk.NORMAL if bag and os.path.isfile(bag) else tk.DISABLED)
+        for buttons, usable in ((self.raw_buttons, is_raw), (self.skel_buttons, has_skel)):
+            for b in buttons:
+                b.configure(state=tk.NORMAL if usable else tk.DISABLED)
 
     def _wheel(self, ev):
         """Molette : fait défiler l'onglet seulement si la souris est sur l'un de ses widgets."""

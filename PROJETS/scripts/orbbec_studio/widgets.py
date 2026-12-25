@@ -6,7 +6,7 @@ from tkinter import filedialog, ttk
 
 from .context import Context
 from .paths import list_files, open_path_in_os
-from .theme import (BTN_BLUE, BTN_GREEN, BTN_RED, C_BG_CARD, C_BG_SUBCARD, C_BORDER, C_TEXT, C_TEXT_DIM, StudioButton)
+from .theme import (BTN_BLUE, BTN_GREEN, BTN_RED, C_ERR, C_WARN, C_BG_CARD, C_BG_SUBCARD, C_BORDER, C_TEXT, C_TEXT_DIM, StudioButton)
 
 
 class FilePicker(tk.Frame):
@@ -128,9 +128,7 @@ class Collapsible(tk.Frame):
 # --------------------------------------------------------------------------
 # Carte verdict de check_capture.py
 
-C_WARN = "#fbbf24"
-C_FAIL = "#f87171"
-STATUS_COLOR = {"OK": BTN_GREEN, "ATTENTION": C_WARN, "ÉCHEC": C_FAIL}
+STATUS_COLOR = {"OK": BTN_GREEN, "ATTENTION": C_WARN, "ÉCHEC": C_ERR}
 VERDICTS = {0: ("EXPLOITABLE", BTN_GREEN), 1: ("EXPLOITABLE AVEC RÉSERVES", C_WARN), 2: ("À REFAIRE", BTN_RED)}
 _CHECK = re.compile(r"^\s*\[(OK|ATTENTION|ÉCHEC)\s*\]\s(.{28})\s(.*)$")        # format de check_capture.py
 
@@ -205,7 +203,7 @@ class VerdictCard(tk.Frame):
             for st, name, msg, fix in p["checks"]:
                 row = tk.Frame(body, bg=self._bg)
                 row.pack(fill=tk.X, pady=1)
-                tk.Label(row, text=st, bg=STATUS_COLOR[st], fg="#0b0e14", width=10,
+                tk.Label(row, text=st, bg=STATUS_COLOR[st], fg="#ffffff", width=10,
                          font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT, anchor="n", padx=(0, 8))
                 txt = tk.Frame(row, bg=self._bg)
                 txt.pack(side=tk.LEFT, fill=tk.X, expand=True)
