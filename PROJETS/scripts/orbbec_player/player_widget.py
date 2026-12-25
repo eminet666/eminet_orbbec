@@ -40,7 +40,7 @@ class PlayerWidget(ttk.Frame):
         self._photo = None
         self._was_playing = False
 
-        self.canvas = tk.Canvas(self, bg="#0f1117", highlightthickness=0)
+        self.canvas = tk.Canvas(self, bg="#f8f9fa", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True)
         self.timeline = Timeline(self, on_seek=self._on_timeline)
         self.timeline.pack(fill="x")
@@ -128,7 +128,7 @@ class PlayerWidget(ttk.Frame):
                 badge(tile, f"Centre : {f.center_mm} mm ({f.center_mm / 1000.0:.2f} m)", 8, h - 32)
             parts.append(tile)
             if i < len(kinds) - 1:
-                parts.append(np.full((h, GAP, 3), 60, np.uint8))
+                parts.append(np.full((h, GAP, 3), 248, np.uint8))
         rgb = cv2.cvtColor(np.hstack(parts), cv2.COLOR_BGR2RGB)
         self._photo = ImageTk.PhotoImage(Image.fromarray(rgb))
         self.canvas.delete("all")

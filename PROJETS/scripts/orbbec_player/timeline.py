@@ -16,12 +16,12 @@ import tkinter as tk
 PAD = 14
 HANDLE_PX = 9            # distance de capture d'une poignée
 STEPS_S = (0.5, 1, 2, 5, 10, 30, 60, 120, 300, 600)
-ON, DIM = "#2fd08a", "#4b6b5e"
+ON, DIM = "#1e8e3e", "#9aa0a6"
 
 
 class Timeline(tk.Canvas):
     def __init__(self, master, on_seek=None, on_mark=None, height: int = 50, **kw):
-        super().__init__(master, height=height, highlightthickness=0, bg="#181b22", **kw)
+        super().__init__(master, height=height, highlightthickness=0, bg="#ffffff", **kw)
         self.on_seek = on_seek
         self.on_mark = on_mark
         self.duration = 1.0
@@ -110,18 +110,18 @@ class Timeline(tk.Canvas):
         if w < 2 * PAD + 10:
             return
         y1, y2 = 14, 24
-        self.create_rectangle(PAD, y1, w - PAD, y2, fill="#262b36", outline="#4a5262")
+        self.create_rectangle(PAD, y1, w - PAD, y2, fill="#f1f3f4", outline="#dadce0")
         if self.marks != (None, None):
             h = self._handles()
             if h["out"] > h["in"]:
-                self.create_rectangle(self._x(h["in"]), y1 + 1, self._x(h["out"]), y2 - 1, fill="#2a9662", outline="")
+                self.create_rectangle(self._x(h["in"]), y1 + 1, self._x(h["out"]), y2 - 1, fill="#a8dab5", outline="")
         step = self._tick_step()
         for i in range(int(self.duration / 1000.0 / step) + 1):
             x = self._x(i * step * 1000.0)
-            self.create_line(x, y2 + 3, x, y2 + 8, fill="#6b7587")
-            self.create_text(x, y2 + 18, text=f"{i * step:g}s", fill="#8a94a6", font=("Segoe UI", 8))
+            self.create_line(x, y2 + 3, x, y2 + 8, fill="#9aa0a6")
+            self.create_text(x, y2 + 18, text=f"{i * step:g}s", fill="#5f6368", font=("Segoe UI", 8))
         self._flag("in")
         self._flag("out")
         xh = self._x(self.pos)
-        self.create_line(xh, 6, xh, y2 + 4, fill="white", width=2)
-        self.create_oval(xh - 6, (y1 + y2) // 2 - 6, xh + 6, (y1 + y2) // 2 + 6, fill="#f6823b", outline="white")
+        self.create_line(xh, 6, xh, y2 + 4, fill="#202124", width=2)
+        self.create_oval(xh - 6, (y1 + y2) // 2 - 6, xh + 6, (y1 + y2) // 2 + 6, fill="#1a73e8", outline="white")
