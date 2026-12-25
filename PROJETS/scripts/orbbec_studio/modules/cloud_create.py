@@ -4,8 +4,9 @@ import tkinter as tk
 from tkinter import messagebox
 
 from ..paths import DIR_CAPTURES_BAG, DIR_CAPTURES_NPX
-from ..theme import BTN_BLUE, StudioButton, make_card, make_entry, make_label, make_row
-from ..widgets import FilePicker, require_file
+from ..theme import BTN_BLUE, StudioButton, labeled_entry, make_card, make_label, make_row
+from ..widgets import Collapsible, FilePicker, require_file
+from .cloud_options import TITLE, watch_modified
 
 
 def cloud_name(bag: str, voxel: float, step: int) -> str:
@@ -19,21 +20,25 @@ class CreateCloudCard:
     def __init__(self, ctx, parent, num):
         """num : contrôle de saisie de l'onglet (texte, libellé, ...) -> texte validé ou None."""
         self.ctx, self.num = ctx, num
-        c = make_card(parent, "Créer le nuage de points (.bag)", "extract_cloud.py", pady=(0, 6))
+        c = make_card(parent, "4A. Créer le nuage (.bag)", "extract_cloud.py", pady=(0, 6))
         self.picker = FilePicker(c, ctx, "bag", DIR_CAPTURES_BAG, "*.bag",
                                  filetypes=[("Captures", "*.bag"), ("Tous", "*.*")])
         self.picker.pack(fill=tk.X, pady=(2, 4))
         self.v_voxel, self.v_bg, self.v_step = tk.StringVar(value="10"), tk.StringVar(value="20"), tk.StringVar(value="1")
         self.v_start, self.v_end = tk.StringVar(value="0"), tk.StringVar(value="")
         r = make_row(c)
-        for text, var in (("Voxel (mm) :", self.v_voxel), ("Trames de décor :", self.v_bg),
-                          ("1 trame sur :", self.v_step), ("Début (s) :", self.v_start), ("Fin (s) :", self.v_end)):
-            make_label(r, text).pack(side=tk.LEFT)
-            make_entry(r, var, width=5).pack(side=tk.LEFT, padx=(4, 14))
-        r = make_row(c)
-        StudioButton(r, "▶ Créer le nuage", self.run, color=BTN_BLUE).pack(side=tk.LEFT, padx=(0, 12))
-        make_label(r, "Le champ doit être vide pendant les trames de décor. Fin vide = fin du fichier.",
-                   dim=True).pack(side=tk.LEFT)
+        labeled_entry(r, "Début (s) :", self.v_start, 6)
+        labeled_entry(r, "Fin (s, vide = fin du fichier) :", self.v_end, 6)
+        make_label(c, "Le champ doit être vide au début (trames de décor).", dim=True, anchor="w").pack(fill=tk.X)
+        adv = Collapsible(c, TITLE)
+        adv.pack(fill=tk.X, pady=(4, 0))
+        r = make_row(adv.body)
+        labeled_entry(r, "Voxel (mm) :", self.v_voxel, 5)
+        labeled_entry(r, "Trames de décor :", self.v_bg, 5)
+        labeled_entry(r, "1 trame sur :", self.v_step, 5)
+        watch_modified(adv, [self.v_voxel, self.v_bg, self.v_step])
+        r = make_row(c, pady=(8, 2))
+        StudioButton(r, "▶ Créer le nuage", self.run, color=BTN_BLUE).pack(side=tk.LEFT)
 
     def run(self):
         bag = self.ctx.get("bag")
