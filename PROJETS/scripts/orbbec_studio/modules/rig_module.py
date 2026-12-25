@@ -5,97 +5,24 @@ Outils modèle : modeles3d\\check_model.py (diagnostic), modeles3d\\correct_mode
 Écrit dans le contexte : clé « bvh » (dernier .bvh exporté).
 """
 import os
-import subprocess
-import sys
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, ttk
 
 from ..module import Module
 from ..paths import (DIR_CAPTURES_NPX, DIR_EXPORTS_BLEND, DIR_EXPORTS_BVH, DIR_MODELS, find_blender_executable,
-                     list_files, open_path_in_os)
+                     list_files)
 from ..theme import (BTN_BLUE, BTN_GREEN, BTN_GREY, StudioButton, labeled_entry, make_card, make_check, make_entry,
                      make_label, make_radio, make_row)
-from ..widgets import FilePicker, require_file
+from ..widgets import FilePicker
+from .rig_actions import RigActions
+from .rig_help import TIPS, Tip
 
 
-class _Tip:
-    """Bulle d'aide au survol (locale à l'onglet : theme.py / widgets.py sont partagés). `text` : chaîne ou fonction sans argument.
-    Les liaisons sont ajoutées (add="+") : l'effet de survol des StudioButton est conservé."""
-
-    def __init__(self, widget, text, delay=450):
-        self.w, self.text, self.delay, self.tw, self.job = widget, text, delay, None, None
-        widget.bind("<Enter>", self._enter, add="+")
-        widget.bind("<Leave>", self._leave, add="+")
-        widget.bind("<ButtonPress>", self._leave, add="+")
-
-    def _enter(self, _event=None):
-        self._cancel()
-        self.job = self.w.after(self.delay, self._show)
-
-    def _show(self):
-        self.job = None
-        if self.tw is not None:
-            return
-        text = self.text() if callable(self.text) else self.text
-        x, y = self.w.winfo_rootx() + 12, self.w.winfo_rooty() + self.w.winfo_height() + 4
-        self.tw = tw = tk.Toplevel(self.w)
-        tw.wm_overrideredirect(True)
-        tw.wm_geometry(f"+{x}+{y}")
-        tk.Label(tw, text=text, justify=tk.LEFT, wraplength=420, bg="#0f172a", fg="#f1f5f9", relief=tk.SOLID, bd=1,
-                 padx=8, pady=5, font=("Segoe UI", 9)).pack()
-
-    def _leave(self, _event=None):
-        self._cancel()
-        if self.tw is not None:
-            self.tw.destroy()
-            self.tw = None
-
-    def _cancel(self):
-        if self.job is not None:
-            self.w.after_cancel(self.job)
-            self.job = None
-
-
-TIPS = {
-    "exe": "Chemin de blender.exe. Blender tourne en arrière-plan (sans fenêtre) pour construire le modèle animé, et en fenêtre pour "
-           "« Ouvrir dans Blender ». Inutile pour l'export BVH.",
-    "mode_model": "Transfère le mouvement sur un modèle riggé au format Mixamo (.fbx ou .blend). Les membres reprennent les directions "
-                  "du danseur, la taille du modèle est conservée. Produit un .blend (+ .fbx / .glb en option).",
-    "mode_mannequin": "Anime un mannequin simple généré aux proportions mesurées sur le danseur (gauche bleu, droite orange). "
-                      "Sans modèle : pratique pour contrôler la capture.",
-    "mode_bvh": "Écrit uniquement le mouvement : un fichier .bvh dans exports\\bvh, sans Blender. Squelette aux longueurs d'os du danseur, "
-                "pour d'autres logiciels de mocap.",
-    "combo": "Modèles trouvés dans assets\\3Dmodels (.fbx / .blend). Un rig Rigify perso : le vérifier, puis le normaliser (boutons ci-dessous).",
-    "browse": "Choisir un modèle situé ailleurs.",
-    "refresh": "Relire le dossier assets\\3Dmodels.",
-    "person": "Numéro de la personne à animer (0 = la première) quand le squelette contient plusieurs corps. (--person)",
-    "lift": "Relève toute la scène de ce montant, en mètres, pour recaler les pieds sur le sol. 0.05 = 5 cm (valeur utilisée avec Y_Bot). "
-            "Vide = aucune correction. (--lift)",
-    "cam": "Mannequin seulement : hauteur de l'objectif en mètres. Vide = valeur enregistrée dans le .npz. À renseigner si les pieds "
-           "sortaient du cadre. (--camera-height)",
-    "fbx": "Écrit aussi un .fbx dans exports\\fbx (Unity, Unreal, TouchDesigner). Le .blend est toujours produit. (--fbx)",
-    "glb": "Écrit aussi un .glb dans exports\\glb. Le .blend est toujours produit. (--glb)",
-    "adv": "Réglages rarement nécessaires. Les valeurs modifiées restent appliquées même repliées (le bouton l'indique).",
-    "noscale": "Par défaut, les déplacements du bassin sont mis à l'échelle de la taille du modèle (jambe du modèle / jambe du danseur). "
-               "Cochée : on garde la taille du danseur (le modèle peut glisser si les tailles diffèrent). (--no-scale)",
-    "hand": "Multiplie la taille des mains du modèle (souvent trop grosses sur les personnages stylisés). 1.0 = inchangé, "
-            "0.8 = 20 % plus petites. (--hand-scale)",
-    "foot": "Idem pour les pieds : 1.0 = inchangé, 0.8 = 20 % plus petits. (--foot-scale)",
-    "level": "Corrige l'inclinaison avant-arrière du haut du corps mesurée sur le clip (caméra légèrement penchée). "
-             "La console indique l'inclinaison avant / après.",
-    "pitch": "Degrés d'inclinaison avant à retirer. Vide = automatique (médiane du clip). Exemple : 5 pour redresser de 5°.",
-    "check": "Diagnostic en lecture seule du modèle choisi : profil d'os reconnu, T-pose, orientation, échelle, maillage lié à "
-             "l'armature, accessoires. Ne modifie aucun fichier.",
-    "norm": "Convertit un rig Rigify généré (os DEF-*) en convention Mixamo (mixamorig:*). Écrit <nom>_mixamo.blend dans assets\\3Dmodels ; "
-            "l'original n'est jamais modifié.",
-}
-
-
-class RigModule(Module):
+class RigModule(RigActions, Module):
     title = "3. Models 3D Rig (.blend / .fbx / .glb)"
 
     def _tip(self, widget, key_or_text):
-        _Tip(widget, TIPS.get(key_or_text, key_or_text))
+        Tip(widget, TIPS.get(key_or_text, key_or_text))
         return widget
 
     def _labeled(self, row, text, var, width, tip):
@@ -190,6 +117,23 @@ class RigModule(Module):
 
         self._refresh_models()
         self._mode_changed()
+        self.v_model.trace_add("write", lambda *_: self._update_buttons())
+        for event in ("clean_changed", "refresh"):
+            self.ctx.on(event, self._update_buttons)
+
+    def on_show(self):
+        self._update_buttons()
+
+    def _update_buttons(self, *_args):
+        """Un bouton n'est actif que si ce qu'il lui faut existe."""
+        mode, clean = self.v_mode.get(), self.ctx.get("clean")
+        is_model = mode == "model"
+        has_model = is_model and os.path.isfile(self._models.get(self.v_model.get(), ""))
+        can_run = bool(clean) and os.path.isfile(clean) and (has_model or not is_model)
+        folder, pattern = (DIR_EXPORTS_BVH, "*.bvh") if mode == "bvh" else (DIR_EXPORTS_BLEND, "*.blend")
+        for button, usable in ((self.btn_run, can_run), (self.btn_check, has_model), (self.btn_norm, has_model),
+                               (self.btn_open, bool(list_files(folder, pattern)))):
+            button.configure(state=tk.NORMAL if usable else tk.DISABLED)
 
     # ------------------------------------------------------------------ bulles dépendant du mode
     def _run_tip(self):
@@ -263,143 +207,8 @@ class RigModule(Module):
         for b in (self.btn_browse, self.btn_refresh):
             b.configure(state="normal" if model else "disabled")
         self.chk_noscale.configure(state="normal" if model else "disabled")
-        self.btn_check.configure(state="normal" if model else "disabled")
-        self.btn_norm.configure(state="normal" if model else "disabled")
         self.cam_entry.configure(state="normal" if mannequin else "disabled")
         self.btn_run.configure(text="▶ Exporter en BVH" if mode == "bvh" else "▶ Générer le modèle animé")
         self.btn_open.configure(text="Ouvrir exports\\bvh" if mode == "bvh" else "Ouvrir dans Blender")
         self.v_lift.set("0.05" if model else "")        # mannequin : vide = valeur par défaut du script ; BVH : vide = 0
-
-    # ------------------------------------------------------------------ diagnostic du modèle (lecture seule)
-    def check_model(self):
-        if self.v_mode.get() != "model":                    # garde-fou : ne dépend pas de l'état grisé du bouton
-            messagebox.showinfo("Vérifier le modèle", "Disponible uniquement en mode « Modèle ».")
-            return
-        model = self._models.get(self.v_model.get(), "")
-        if not require_file(model, "modèle .fbx / .blend"):
-            return
-        args = [os.path.abspath(model)]
-        exe = self.v_exe.get().strip()
-        if os.path.isfile(exe):
-            args += ["--blender", exe]
-        self.ctx.runner.launch(os.path.join("modeles3d", "check_model.py"), args)
-
-    # ------------------------------------------------------------------ normalisation Mixamo (rig Rigify généré -> mixamorig:*)
-    def normalize_model(self):
-        if self.v_mode.get() != "model":
-            messagebox.showinfo("Normaliser", "Disponible uniquement en mode « Modèle ».")
-            return
-        model = self._models.get(self.v_model.get(), "")
-        if not require_file(model, "modèle .fbx / .blend"):
-            return
-        out = os.path.join(DIR_MODELS, os.path.splitext(os.path.basename(model))[0] + "_mixamo.blend")
-        args = [os.path.abspath(model), "--out", out]
-        exe = self.v_exe.get().strip()
-        if os.path.isfile(exe):
-            args += ["--blender", exe]
-        self.ctx.runner.launch(os.path.join("modeles3d", "correct_model.py"), args, on_success=lambda: self._select_model(out))
-
-    def _select_model(self, path):
-        """Après normalisation : relit assets\\3Dmodels et sélectionne le modèle produit (s'il a été écrit)."""
-        self._refresh_models()
-        if os.path.isfile(path):
-            self._models[os.path.basename(path)] = path
-            self.combo["values"] = list(self._models)
-            self.v_model.set(os.path.basename(path))
-
-    # ------------------------------------------------------------------ ouvrir le résultat
-    def _log(self, text, tag=None):
-        log = getattr(self.ctx.runner, "log", None)
-        if callable(log):
-            log(text, tag)
-
-    def open_result(self):
-        """Modes Modèle / Mannequin : ouvre dans Blender (fenêtre) le dernier .blend généré. Mode BVH : ouvre exports\\bvh."""
-        if self.v_mode.get() == "bvh":
-            open_path_in_os(DIR_EXPORTS_BVH)
-            return
-        path = self._last_blend if self._last_blend and os.path.isfile(self._last_blend) else None
-        if path is None:                                    # repli : le .blend le plus récent d'exports\blend
-            files = list_files(DIR_EXPORTS_BLEND, "*.blend")
-            path = max(files, key=os.path.getmtime) if files else None
-        if path is None:
-            messagebox.showinfo("Ouvrir dans Blender", "Aucun .blend généré pour l'instant : lancez d'abord « Générer le modèle animé ».")
-            return
-        exe = self.v_exe.get().strip()
-        if not os.path.isfile(exe):
-            messagebox.showwarning("Blender introuvable", "Indiquez blender.exe dans « Moteur Blender » (bouton Parcourir...).")
-            return
-        flags = (getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)) if sys.platform.startswith("win") else 0
-        try:
-            subprocess.Popen([exe, os.path.abspath(path)], creationflags=flags, close_fds=True)
-        except OSError as exc:
-            messagebox.showerror("Blender", f"Lancement impossible : {exc}")
-            return
-        self._log(f"\n$ {exe} {path}\n", "cmd")
-
-    # ------------------------------------------------------------------ exécution
-    def run(self):
-        clean = self.ctx.get("clean")
-        if not require_file(clean, "*_clean.npz (onglet 2)"):
-            return
-        for var, label in ((self.v_person, "Personne"), (self.v_lift, "Décalage vertical"), (self.v_cam, "Hauteur caméra"),
-                           (self.v_hand, "Échelle mains"), (self.v_foot, "Échelle pieds"),
-                           (self.v_pitch, "Redressement")):
-            v = var.get().strip().replace(",", ".")
-            if v:
-                try:
-                    float(v)
-                except ValueError:
-                    messagebox.showwarning("Valeur invalide", f"« {label} » doit être un nombre (reçu : {v!r}).")
-                    return
-        level = (self.v_pitch.get().strip().replace(",", ".") or "auto") if self.v_level.get() else None
-        stem = os.path.splitext(os.path.basename(clean))[0].replace("_clean", "")
-        person, lift = self.v_person.get().strip(), self.v_lift.get().strip().replace(",", ".")
-        if self.v_mode.get() == "bvh":                      # export BVH : script numpy autonome, sans Blender
-            suffix = f"_p{person}" if person not in ("", "0") else ""
-            out = os.path.join(DIR_EXPORTS_BVH, f"{stem}{suffix}.bvh")
-            args = [clean, "-o", out]
-            if level:
-                args += ["--pitch", level]
-            if person:
-                args += ["--person", person]
-            if lift:
-                args += ["--lift", lift]
-            self.ctx.runner.launch("export_bvh.py", args, on_success=lambda: self.ctx.set("bvh", out))
-            return
-        env = {"ORBBEC_PITCH": level or ""}                 # lu par rigmotion.prepare ; "" = aucune correction (neutralise une variable héritée)
-        args = [clean]
-        exe = self.v_exe.get().strip()
-        if os.path.isfile(exe):
-            args += ["--blender", exe]
-        if person:
-            args += ["--person", person]
-        if lift:
-            args += ["--lift", lift]
-        if self.v_fbx.get():
-            args.append("--fbx")
-        if self.v_glb.get():
-            args.append("--glb")
-
-        if self.v_mode.get() == "model":
-            model = self._models.get(self.v_model.get(), "")
-            if not require_file(model, "modèle .fbx / .blend"):
-                return
-            args += ["--model", os.path.abspath(model)]
-            if self.v_noscale.get():
-                args.append("--no-scale")
-            for var, flag in ((self.v_hand, "--hand-scale"), (self.v_foot, "--foot-scale")):
-                v = var.get().strip().replace(",", ".")
-                if v and abs(float(v) - 1.0) > 1e-6:
-                    args += [flag, v]
-            blend = os.path.join(DIR_EXPORTS_BLEND, f"{stem}_{os.path.splitext(os.path.basename(model))[0]}.blend")   # nom écrit par npz_to_model.py
-            self.ctx.runner.launch("make_model.py", args, env=env, on_success=lambda: self._remember_blend(blend))
-        else:
-            cam = self.v_cam.get().strip().replace(",", ".")
-            if cam:
-                args += ["--camera-height", cam]
-            blend = os.path.join(DIR_EXPORTS_BLEND, f"{stem}.blend")                                                   # nom écrit par npz_to_blend.py
-            self.ctx.runner.launch("make_blend.py", args, env=env, on_success=lambda: self._remember_blend(blend))
-
-    def _remember_blend(self, path):
-        self._last_blend = path
+        self._update_buttons()
